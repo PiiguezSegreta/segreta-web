@@ -1017,6 +1017,7 @@ h2.vt.vtoggle{display:flex;justify-content:space-between;align-items:center;curs
       <div class="hubcard" onclick="go('adm-aviso')"><span class="hubemo">📢</span><span class="hubtxt"><span class="hubtit">Anuncio de equipo</span><span class="hubsub">Publica avisos y prende o apaga cada uno</span></span><span class="hubarr">›</span></div>
       <div class="hubcard" onclick="go('adm-stock')"><span class="hubemo">📦</span><span class="hubtxt"><span class="hubtit">Stock del día</span><span class="hubsub">101 · 85 · 86 por etiquetas</span></span><span class="hubarr">›</span></div>
       <div class="hubcard" onclick="go('adm-plazas')"><span class="hubemo">🧭</span><span class="hubtxt"><span class="hubtit">Asignar plazas</span><span class="hubsub">Garzones y runners en cada plaza y función</span></span><span class="hubarr">›</span></div>
+      <div class="hubcard" onclick="go('adm-equipo')"><span class="hubemo">📊</span><span class="hubtxt"><span class="hubtit">Rendimiento del equipo</span><span class="hubsub">Ranking de cada mes desde el inicio del Juego</span></span><span class="hubarr">›</span></div>
       <div class="hubcard" onclick="go('adm-giftcards')"><span class="hubemo">🎁</span><span class="hubtxt"><span class="hubtit">Ganadores de premios</span><span class="hubsub">Registra gift cards, el vuelo en parapente y otros premios</span></span><span class="hubarr">›</span></div>
     </div>
     <div class="card">
@@ -1024,6 +1025,14 @@ h2.vt.vtoggle{display:flex;justify-content:space-between;align-items:center;curs
       <input id="admClave" class="adminput" type="password" autocomplete="off" oninput="admSaveClave()" placeholder="Clave para publicar">
       <p class="note">Se pide una vez por dispositivo. Solo José Buergo e Isaac la tienen.</p>
     </div>
+  </section>
+
+  <!-- RENDIMIENTO DEL EQUIPO (capitanes) -->
+  <section class="view" id="v-adm-equipo">
+    <h2 class="vt">Rendimiento del equipo</h2>
+    <div class="vsub">El ranking final de cada mes del Juego de Salón, desde el primer registro. Toca un mes para ver a todo el equipo.</div>
+    <div id="equipoSection"></div>
+    <p class="note" style="margin-top:12px">Puntaje de cada garzón: Venta 45% · Extras 20% · Ticket 20% · Tarjetas WB 15%, por su factor de calidad. Los capitanes no compiten; su venta suma a la meta del equipo.</p>
   </section>
 
   <section class="view" id="v-adm-aviso">
@@ -1238,7 +1247,7 @@ function startApp(){
   if(ch) ch.style.display=esCap?'flex':'none';
   if(am) am.style.display=esCap?'flex':'none';
   if(ah) ah.style.display=esCap?'flex':'none';
-  if(esCap){ $('ckWho').textContent=g.name+' · Jefatura de salón'; renderChecklist(); const ck=$('admClave'); if(ck) ck.value=admClave(); }
+  if(esCap){ $('ckWho').textContent=g.name+' · Jefatura de salón'; renderChecklist(); renderEquipo(); const ck=$('admClave'); if(ck) ck.value=admClave(); }
   goRoot('hoy');
   loadLive().then(()=>{ renderRanking(g.name); renderMine(g.name); renderGrupal(); renderAviso(); renderStock(); renderPlazas(); });
   loadAdmin().then(()=>{ renderAviso(); renderStock(); renderPlazas(); });
@@ -1744,6 +1753,26 @@ function renderHistorial(me){
     return `<details class="hmes"><summary>${m.mes}</summary>${kpis}${metaBlock}${premBtn}${rankBlock}${exBlock}</details>`;
   }).join('');
 }
+// Rendimiento del equipo (solo capitanes): ranking final de cada mes, desde el inicio.
+function renderEquipo(){
+  const el=$('equipoSection'); if(!el) return;
+  const order=['Ene 2026','Feb 2026','Mar 2026','Abr 2026','May 2026','Jun 2026','Jul 2026','Ago 2026','Sep 2026','Oct 2026','Nov 2026','Dic 2026'];
+  const meses=Object.keys(RANK_MES).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).reverse(); // más reciente primero
+  if(!meses.length){ el.innerHTML='<p class="note" style="margin-top:4px">Aún no hay meses registrados.</p>'; return; }
+  el.innerHTML=meses.map((mes,i)=>{
+    const rk=RANK_MES[mes]||[];
+    const mt=METAS_MES[mes];
+    const premImg=PREMIACION[mes];
+    const premBtn=premImg?`<button class="prembtn" onclick="openImg('${premImg}')">🏅 Premiación del mes</button>`:'';
+    const metaLine=mt?`<div class="hmstate ${mt.cumplida?'ok':(mt.nota?'nota':'no')}" style="margin-top:8px">${mt.cumplida?'✅ Meta grupal cumplida — premios desbloqueados':(mt.nota?'⚠️ Meta grupal no alcanzada — premiado igual este mes':'⚠️ Meta grupal no alcanzada')}</div>`:'';
+    const metaKpis=mt?`<div class="statg" style="margin-top:8px">
+        <div class="stat mt ${mt.ventaPct===true||mt.ventaPct>=100?'mtok':'mtno'}"><div class="sl">Venta equipo</div><div class="sv">${mt.ventaPct===true?'≥100':mt.ventaPct}<small>%</small></div></div>
+        <div class="stat mt ${mt.resPct>=100?'mtok':'mtno'}"><div class="sl">Reseñas</div><div class="sv">${mt.resPct==null?'—':mt.resPct}<small>%</small></div></div>
+      </div>`:'';
+    const tab=`<table class="hrtab"><tbody>${rk.map(x=>`<tr><td class="rp">${x.pos}º</td><td class="rn">${x.name}</td><td class="rpt">${x.pts.toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
+    return `<details class="hmes"${i===0?' open':''}><summary>${mes} · ${rk.length} en competencia</summary>${metaKpis}${metaLine}${premBtn}${tab}</details>`;
+  }).join('');
+}
 async function sendFeedback(){
   const t=($('fbText').value||'').trim();
   const msg=$('fbMsg');
@@ -1873,7 +1902,7 @@ function showView(v){
   if(v==='adm-plazas') loadAdmin().then(()=>{ renderPlazasEditor(); });
   if(v==='adm-giftcards') { fillClave(); gcCargar(); }
   if(v==='hoy') loadAdmin().then(()=>{ renderAviso(); renderStock(); renderPlazas(); });  // overrides al toque al volver a Hoy
-  const navV=['estudiar','venta','ruta','fideliza','vender','empujar','cartaint'].includes(v)?'carta':(['ofrecer','temporal','semana','almuerzo'].includes(v)?'marcas':((v==='doc'||v==='qrs'||v==='checklist'||v==='admin'||v==='adm-aviso'||v==='adm-stock'||v==='adm-plazas'||v==='adm-giftcards'||v==='horarios')?'mi':v));
+  const navV=['estudiar','venta','ruta','fideliza','vender','empujar','cartaint'].includes(v)?'carta':(['ofrecer','temporal','semana','almuerzo'].includes(v)?'marcas':((v==='doc'||v==='qrs'||v==='checklist'||v==='admin'||v==='adm-aviso'||v==='adm-stock'||v==='adm-plazas'||v==='adm-equipo'||v==='adm-giftcards'||v==='horarios')?'mi':v));
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===navV));
   $('backBtn').style.display=navStack.length?'flex':'none';
   window.scrollTo({top:0,behavior:'instant'});
