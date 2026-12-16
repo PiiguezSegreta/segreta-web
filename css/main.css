@@ -3355,10 +3355,11 @@ section {
 }
 
 /* ── Botón flotante WhatsApp ──────────────────────────────── */
+/* Va sobre la burbuja del chat Eclectic (56px, a 20px del borde) */
 .wa-float {
   position: fixed;
-  bottom: 1.75rem;
-  right: 1.75rem;
+  bottom: 96px;
+  right: 20px;
   z-index: 900;
   width: 56px;
   height: 56px;
