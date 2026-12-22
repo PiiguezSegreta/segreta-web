@@ -87,6 +87,17 @@
   to = "/dashboardinterno.html"
   status = 200
 
+# Votación interna 2026 (temporal)
+[[redirects]]
+  from = "/votacion"
+  to = "/votacion.html"
+  status = 200
+
+[[redirects]]
+  from = "/api/votacion"
+  to = "/.netlify/functions/votacion"
+  status = 200
+
 # Headers de seguridad
 [[headers]]
   for = "/*"

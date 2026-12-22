@@ -4,5 +4,6 @@ Disallow: /confirmacion
 Disallow: /salon
 Disallow: /cocina
 Disallow: /barra
+Disallow: /votacion
 
 Sitemap: https://www.segreta.cl/sitemap.xml

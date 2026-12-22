@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<title>Votación 2026 · Segreta</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Red+Hat+Display:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --noir:#000;--noir-mid:#0a0a0a;--noir-light:#141414;
+    --ochre:hsl(38,44%,40%);--ochre-light:hsl(38,44%,55%);
+    --cream:hsl(30,8%,93%);--cream-dim:hsl(30,8%,70%);
+    --burgundy:hsl(0,62%,26%);--burgundy-light:hsl(0,62%,45%);
+    --serif:'Cormorant Garamond',Georgia,serif;--sans:'Red Hat Display',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--noir);color:var(--cream);font-family:var(--sans);min-height:100vh;
+    padding:2.5rem 1.25rem;
+    background-image:radial-gradient(ellipse at top,hsl(38,44%,40%,.12),transparent 60%)}
+  main{width:100%;max-width:460px;min-width:0;margin:0 auto;text-align:center}
+  form>div{min-width:0}
+  .logo{width:150px;margin:0 auto 2.25rem;display:block}
+  .kicker{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--ochre-light);margin-bottom:.9rem}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.1rem,8vw,2.8rem);line-height:1.1;margin-bottom:1rem}
+  h1 em{color:var(--ochre-light)}
+  .intro{color:var(--cream-dim);font-size:.95rem;line-height:1.6;margin-bottom:2.25rem}
+  form{text-align:left;display:flex;flex-direction:column;gap:1.4rem}
+  label{display:block;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cream-dim);margin-bottom:.5rem}
+  select{width:100%;max-width:100%;min-width:0;display:block;appearance:none;-webkit-appearance:none;background:var(--noir-mid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3864a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .9rem center;
+    border:1px solid var(--noir-light);border-bottom:1px solid var(--ochre);color:var(--cream);font-family:var(--serif);font-size:1.25rem;
+    padding:.7rem 2.4rem .7rem .9rem;border-radius:2px;outline:none;transition:border-color .3s;text-overflow:ellipsis}
+  select:focus{border-color:var(--ochre-light)}
+  select:invalid{color:hsl(30,8%,45%);font-style:italic}
+  option{background:var(--noir-mid);color:var(--cream);font-style:normal}
+  .sep{height:1px;background:linear-gradient(90deg,transparent,var(--ochre),transparent);margin:.4rem 0;opacity:.6}
+  button{margin-top:.6rem;background:var(--ochre);color:var(--noir);border:0;font-family:var(--sans);font-weight:700;
+    font-size:.8rem;letter-spacing:.24em;text-transform:uppercase;padding:1.1rem;border-radius:2px;cursor:pointer;transition:background .3s}
+  button:hover{background:var(--ochre-light)}
+  button:disabled{opacity:.5;cursor:wait}
+  .msg{min-height:1.4em;font-size:.9rem;text-align:center;color:var(--burgundy-light)}
+  .done{display:none}
+  .done h2{font-family:var(--serif);font-weight:400;font-size:2.2rem;margin-bottom:1rem}
+  .done p{color:var(--cream-dim);line-height:1.6}
+  .foot{margin-top:2.75rem;font-family:var(--serif);font-style:italic;color:hsl(30,8%,45%);font-size:1rem}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/assets/img/segreta-logo.png" alt="Segreta">
+
+  <section id="form-wrap">
+    <p class="kicker">Votación interna · 2026</p>
+    <h1>Los mejores<br><em>del año</em></h1>
+    <p class="intro">Un voto por persona. Búscate en la lista y elige a quienes, para ti, se lo ganaron este año.</p>
+
+    <form id="voto" novalidate>
+      <div>
+        <label for="votante">¿Quién eres?</label>
+        <select id="votante" required><option value="" disabled selected>Cargando equipo…</option></select>
+      </div>
+      <div class="sep"></div>
+      <div>
+        <label for="companero">Mejor compañero/a 2026</label>
+        <select id="companero" required><option value="" disabled selected>Cargando equipo…</option></select>
+      </div>
+      <div>
+        <label for="trabajador">Mejor trabajador/a 2026</label>
+        <select id="trabajador" required><option value="" disabled selected>Cargando equipo…</option></select>
+      </div>
+      <button type="submit" id="btn">Enviar voto</button>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="done" id="done">
+    <p class="kicker">Voto registrado</p>
+    <h2>Gracias.</h2>
+    <p>Tu voto quedó guardado. Pronto se conocen los resultados.</p>
+  </section>
+
+  <p class="foot">Segreta guarda sus secretos. Este también.</p>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const f = $('voto'), btn = $('btn'), msg = $('msg');
+  const sels = ['votante', 'companero', 'trabajador'].map($);
+
+  function llenar(equipo) {
+    sels.forEach((sel) => {
+      sel.innerHTML = '<option value="" disabled selected>Elige un nombre</option>';
+      equipo.forEach((p) => {
+        const o = document.createElement('option');
+        o.value = p.nombre;
+        o.textContent = p.cargo ? `${p.nombre} · ${p.cargo}` : p.nombre;
+        sel.appendChild(o);
+      });
+    });
+  }
+
+  // Nadie puede votar por sí mismo: se oculta tu nombre en las dos categorías
+  sels[0].addEventListener('change', () => {
+    const yo = sels[0].value;
+    [sels[1], sels[2]].forEach((sel) => {
+      [...sel.options].forEach((o) => { if (o.value) { o.hidden = o.disabled = o.value === yo; } });
+      if (sel.value === yo) sel.value = '';
+    });
+  });
+
+  fetch('/api/votacion').then((r) => r.json()).then((d) => llenar(d.equipo))
+    .catch(() => { msg.textContent = 'No se pudo cargar el equipo. Recarga la página.'; });
+
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = { votante: sels[0].value, companero: sels[1].value, trabajador: sels[2].value };
+    if (!data.votante || !data.companero || !data.trabajador) { msg.textContent = 'Completa las tres elecciones.'; return; }
+
+    btn.disabled = true; btn.textContent = 'Enviando…'; msg.textContent = '';
+    try {
+      const r = await fetch('/api/votacion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const res = await r.json().catch(() => ({}));
+      if (res.ok) {
+        $('form-wrap').style.display = 'none';
+        $('done').style.display = 'block';
+        return;
+      }
+      msg.textContent = res.error === 'duplicado' ? 'Ya hay un voto registrado con ese nombre.'
+        : res.error === 'autovoto' ? 'No puedes votar por ti.'
+        : 'No se pudo enviar. Intenta de nuevo en un momento.';
+    } catch {
+      msg.textContent = 'Sin conexión. Intenta de nuevo.';
+    }
+    btn.disabled = false; btn.textContent = 'Enviar voto';
+  });
+</script>
+</body>
+</html>
