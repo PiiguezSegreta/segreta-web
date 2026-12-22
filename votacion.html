@@ -35,7 +35,16 @@
   select{width:100%;max-width:100%;min-width:0;display:block;appearance:none;-webkit-appearance:none;background:var(--noir-mid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3864a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .9rem center;
     border:1px solid var(--noir-light);border-bottom:1px solid var(--ochre);color:var(--cream);font-family:var(--serif);font-size:1.25rem;
     padding:.7rem 2.4rem .7rem .9rem;border-radius:2px;outline:none;transition:border-color .3s;text-overflow:ellipsis}
-  select:focus{border-color:var(--ochre-light)}
+  input{width:100%;display:block;background:var(--noir-mid);border:1px solid var(--noir-light);border-bottom:1px solid var(--ochre);
+    color:var(--cream);font-family:var(--serif);font-size:1.25rem;padding:.7rem .9rem;border-radius:2px;outline:none;transition:border-color .3s}
+  input::placeholder{color:hsl(30,8%,45%);font-style:italic}
+  input:focus,select:focus{border-color:var(--ochre-light)}
+  .paso{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ochre-light);text-align:center}
+  .yo{font-family:var(--serif);font-size:1.2rem;text-align:center;color:var(--cream-dim)}
+  .yo b{color:var(--cream);font-weight:500}
+  .volver{background:none;color:var(--cream-dim);font-weight:400;letter-spacing:.1em;padding:.4rem;margin:0;text-transform:none;font-size:.85rem;text-decoration:underline}
+  .volver:hover{background:none;color:var(--cream)}
+  #paso2{display:none}
   select:invalid{color:hsl(30,8%,45%);font-style:italic}
   option{background:var(--noir-mid);color:var(--cream);font-style:normal}
   .sep{height:1px;background:linear-gradient(90deg,transparent,var(--ochre),transparent);margin:.4rem 0;opacity:.6}
@@ -57,24 +66,41 @@
   <section id="form-wrap">
     <p class="kicker">Votación interna · 2026</p>
     <h1>Los mejores<br><em>del año</em></h1>
-    <p class="intro">Un voto por persona. Búscate en la lista y elige a quienes, para ti, se lo ganaron este año.</p>
+    <p class="intro">Un voto por persona. Primero confirmamos quién eres; después eliges a quienes, para ti, se lo ganaron este año.</p>
 
-    <form id="voto" novalidate>
+    <form id="paso1" novalidate>
+      <p class="paso">Paso 1 de 2 · Identifícate</p>
       <div>
-        <label for="votante">¿Quién eres?</label>
+        <label for="votante">Tu nombre</label>
         <select id="votante" required><option value="" disabled selected>Cargando equipo…</option></select>
       </div>
+      <div>
+        <label for="cargo">Tu cargo</label>
+        <select id="cargo" required><option value="" disabled selected>Cargando…</option></select>
+      </div>
+      <div>
+        <label for="correo">Tu correo</label>
+        <input id="correo" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="nombre@correo.com" required>
+      </div>
+      <button type="submit" id="btn1">Continuar</button>
+      <p class="msg" id="msg1" role="status"></p>
+    </form>
+
+    <form id="paso2" novalidate>
+      <p class="paso">Paso 2 de 2 · Tu voto</p>
+      <p class="yo">Votando como <b id="yo"></b></p>
       <div class="sep"></div>
       <div>
         <label for="companero">Mejor compañero/a 2026</label>
-        <select id="companero" required><option value="" disabled selected>Cargando equipo…</option></select>
+        <select id="companero" required></select>
       </div>
       <div>
         <label for="trabajador">Mejor trabajador/a 2026</label>
-        <select id="trabajador" required><option value="" disabled selected>Cargando equipo…</option></select>
+        <select id="trabajador" required></select>
       </div>
-      <button type="submit" id="btn">Enviar voto</button>
-      <p class="msg" id="msg" role="status"></p>
+      <button type="submit" id="btn2">Enviar voto</button>
+      <button type="button" class="volver" id="volver">No soy yo, volver</button>
+      <p class="msg" id="msg2" role="status"></p>
     </form>
   </section>
 
@@ -89,53 +115,82 @@
 
 <script>
   const $ = (id) => document.getElementById(id);
-  const f = $('voto'), btn = $('btn'), msg = $('msg');
-  const sels = ['votante', 'companero', 'trabajador'].map($);
+  const ERR = {
+    faltan: 'Completa todos los campos.',
+    correo: 'Revisa tu correo, no parece válido.',
+    identidad: 'Los datos no coinciden con nuestro registro. Revisa tu nombre y cargo.',
+    duplicado: 'Ya hay un voto registrado con ese nombre.',
+    autovoto: 'No puedes votar por ti.',
+  };
+  const error = (code) => ERR[code] || 'No se pudo enviar. Intenta de nuevo en un momento.';
+  let yo = null;
 
-  function llenar(equipo) {
-    sels.forEach((sel) => {
-      sel.innerHTML = '<option value="" disabled selected>Elige un nombre</option>';
-      equipo.forEach((p) => {
-        const o = document.createElement('option');
-        o.value = p.nombre;
-        o.textContent = p.cargo ? `${p.nombre} · ${p.cargo}` : p.nombre;
-        sel.appendChild(o);
-      });
-    });
+  function opciones(sel, lista, vacio) {
+    sel.innerHTML = `<option value="" disabled selected>${vacio}</option>`;
+    lista.forEach((v) => { const o = document.createElement('option'); o.value = o.textContent = v; sel.appendChild(o); });
   }
 
-  // Nadie puede votar por sí mismo: se oculta tu nombre en las dos categorías
-  sels[0].addEventListener('change', () => {
-    const yo = sels[0].value;
-    [sels[1], sels[2]].forEach((sel) => {
-      [...sel.options].forEach((o) => { if (o.value) { o.hidden = o.disabled = o.value === yo; } });
-      if (sel.value === yo) sel.value = '';
-    });
+  fetch('/api/votacion').then((r) => r.json()).then((d) => {
+    opciones($('votante'), d.nombres, 'Elige tu nombre');
+    opciones($('cargo'), d.cargos, 'Elige tu cargo');
+    opciones($('companero'), d.nombres, 'Elige un nombre');
+    opciones($('trabajador'), d.nombres, 'Elige un nombre');
+  }).catch(() => { $('msg1').textContent = 'No se pudo cargar el equipo. Recarga la página.'; });
+
+  async function post(data) {
+    const r = await fetch('/api/votacion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    return r.json().catch(() => ({}));
+  }
+
+  $('paso1').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('msg1'), btn = $('btn1');
+    const d = { votante: $('votante').value, cargo: $('cargo').value, correo: $('correo').value.trim() };
+    if (!d.votante || !d.cargo || !d.correo) { msg.textContent = ERR.faltan; return; }
+    if (!$('correo').checkValidity()) { msg.textContent = ERR.correo; return; }
+    btn.disabled = true; btn.textContent = 'Verificando…'; msg.textContent = '';
+    try {
+      const res = await post({ accion: 'verificar', ...d });
+      if (res.ok) {
+        yo = d;
+        $('yo').textContent = d.votante;
+        // Nadie puede votar por sí mismo
+        ['companero', 'trabajador'].forEach((id) => {
+          const sel = $(id);
+          [...sel.options].forEach((o) => { if (o.value) o.hidden = o.disabled = o.value === d.votante; });
+          if (sel.value === d.votante) sel.value = '';
+        });
+        $('paso1').style.display = 'none';
+        $('paso2').style.display = 'flex';
+        window.scrollTo(0, 0);
+      } else {
+        msg.textContent = error(res.error);
+      }
+    } catch { msg.textContent = 'Sin conexión. Intenta de nuevo.'; }
+    btn.disabled = false; btn.textContent = 'Continuar';
   });
 
-  fetch('/api/votacion').then((r) => r.json()).then((d) => llenar(d.equipo))
-    .catch(() => { msg.textContent = 'No se pudo cargar el equipo. Recarga la página.'; });
+  $('volver').addEventListener('click', () => {
+    yo = null; $('msg2').textContent = '';
+    $('paso2').style.display = 'none';
+    $('paso1').style.display = 'flex';
+  });
 
-  f.addEventListener('submit', async (e) => {
+  $('paso2').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const data = { votante: sels[0].value, companero: sels[1].value, trabajador: sels[2].value };
-    if (!data.votante || !data.companero || !data.trabajador) { msg.textContent = 'Completa las tres elecciones.'; return; }
-
+    const msg = $('msg2'), btn = $('btn2');
+    const d = { ...yo, companero: $('companero').value, trabajador: $('trabajador').value };
+    if (!d.companero || !d.trabajador) { msg.textContent = 'Elige a tus dos votos.'; return; }
     btn.disabled = true; btn.textContent = 'Enviando…'; msg.textContent = '';
     try {
-      const r = await fetch('/api/votacion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-      const res = await r.json().catch(() => ({}));
+      const res = await post(d);
       if (res.ok) {
         $('form-wrap').style.display = 'none';
         $('done').style.display = 'block';
         return;
       }
-      msg.textContent = res.error === 'duplicado' ? 'Ya hay un voto registrado con ese nombre.'
-        : res.error === 'autovoto' ? 'No puedes votar por ti.'
-        : 'No se pudo enviar. Intenta de nuevo en un momento.';
-    } catch {
-      msg.textContent = 'Sin conexión. Intenta de nuevo.';
-    }
+      msg.textContent = error(res.error);
+    } catch { msg.textContent = 'Sin conexión. Intenta de nuevo.'; }
     btn.disabled = false; btn.textContent = 'Enviar voto';
   });
 </script>

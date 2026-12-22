@@ -1,7 +1,7 @@
 [
  {
   "nombre": "Adrian Teofilo Loza Aguilar",
-  "cargo": "Copero"
+  "cargo": "Copero/a"
  },
  {
   "nombre": "Alex Fonseca Labrador",
@@ -9,19 +9,19 @@
  },
  {
   "nombre": "Angelo Trisolini Vargas",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Antonio",
-  "cargo": "Copero"
+  "cargo": "Copero/a"
  },
  {
   "nombre": "Belen Pricila Fernandez",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Benjamin Samai Bravo Gonzalez",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Cecilia",
@@ -41,19 +41,23 @@
  },
  {
   "nombre": "Daniel Andrés Alegría Pérez",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
+ },
+ {
+  "nombre": "Daniel Vives",
+  "cargo": "Gerente general"
  },
  {
   "nombre": "Domenico Loturco Gonzalez",
-  "cargo": "Cocinero"
+  "cargo": "Cocinero/a"
  },
  {
   "nombre": "Edu Castro Aguilar",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Eduardo Martinez Moncada",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Eugenio Quiroz Aguayo",
@@ -73,7 +77,7 @@
  },
  {
   "nombre": "Gabriela Natali Victoria",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Giuseppe Franchescolly Escalona Bonetti",
@@ -85,19 +89,19 @@
  },
  {
   "nombre": "Guiliana",
-  "cargo": "Anfitriona"
+  "cargo": "Anfitrión/a"
  },
  {
   "nombre": "Hanna Reis Mitumory Lera",
-  "cargo": "Copera"
+  "cargo": "Copero/a"
  },
  {
   "nombre": "Hecyori Marley Capataz Duran",
-  "cargo": "Cajero"
+  "cargo": "Cajero/a"
  },
  {
   "nombre": "Ignacia Antonia Armijo Miranda",
-  "cargo": "Cocinera"
+  "cargo": "Cocinero/a"
  },
  {
   "nombre": "Isaac Abraham Morales Luzardo",
@@ -105,19 +109,19 @@
  },
  {
   "nombre": "Javiera Ignacia Mejias Vasquez",
-  "cargo": "Copero"
+  "cargo": "Copero/a"
  },
  {
   "nombre": "Jean Pierre",
-  "cargo": "Copero"
+  "cargo": "Copero/a"
  },
  {
   "nombre": "Jesús",
-  "cargo": "Copero"
+  "cargo": "Copero/a"
  },
  {
   "nombre": "Jinny Saday Quintero",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Johan David Torres Daza",
@@ -129,11 +133,15 @@
  },
  {
   "nombre": "Jorge Humberto Vargas Campos",
-  "cargo": "Cocinero"
+  "cargo": "Cocinero/a"
+ },
+ {
+  "nombre": "José Buergo",
+  "cargo": "Administrador"
  },
  {
   "nombre": "Leidy Johana Varelas Montoya",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Liss Chaparro",
@@ -141,7 +149,7 @@
  },
  {
   "nombre": "Luis Alejandro Briceño Galvan",
-  "cargo": "Cajero"
+  "cargo": "Cajero/a"
  },
  {
   "nombre": "Manuel Lopez",
@@ -149,7 +157,7 @@
  },
  {
   "nombre": "Maoly del Carmen Mendoza Ruiz",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Maria Concha",
@@ -157,11 +165,11 @@
  },
  {
   "nombre": "Mariana Contreras Muñoz",
-  "cargo": "Chef ejecutiva"
+  "cargo": "Chef ejecutivo/a"
  },
  {
   "nombre": "Mariscal",
-  "cargo": "Copero"
+  "cargo": "Copero/a"
  },
  {
   "nombre": "Martin Alejandro Pellicer Martinez",
@@ -169,7 +177,7 @@
  },
  {
   "nombre": "Mauricio Jaime Vargas Valdenegro",
-  "cargo": "Cocinero"
+  "cargo": "Cocinero/a"
  },
  {
   "nombre": "Miguel Alejandro Bracho Moronta",
@@ -177,7 +185,7 @@
  },
  {
   "nombre": "Miguel Angel Quilaqueo Hauiquin",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Nicolas Ivan Naveda Fuenzalida",
@@ -185,15 +193,19 @@
  },
  {
   "nombre": "Nicole",
-  "cargo": "Cocinera"
+  "cargo": "Cocinero/a"
  },
  {
   "nombre": "Nohelis Milagros Silva Sanchez",
-  "cargo": "Cocinera"
+  "cargo": "Cocinero/a"
  },
  {
   "nombre": "Patricio Ignacio Molina Aguilera",
   "cargo": "Jefe de bodega"
+ },
+ {
+  "nombre": "Pedro Iñiguez",
+  "cargo": "Head of Growth"
  },
  {
   "nombre": "Roger Eliasad Gutierrez Vinas",
@@ -209,19 +221,19 @@
  },
  {
   "nombre": "Samuel Andres Lobos Valencia",
-  "cargo": "Cocinero"
+  "cargo": "Cocinero/a"
  },
  {
   "nombre": "Samuel David Rodriguez Gimenez",
-  "cargo": "Garzón"
+  "cargo": "Garzón/a"
  },
  {
   "nombre": "Valentina",
-  "cargo": "Anfitriona"
+  "cargo": "Anfitrión/a"
  },
  {
   "nombre": "Vanessa Carolina Moreno Oyanedel",
-  "cargo": "Anfitriona"
+  "cargo": "Anfitrión/a"
  },
  {
   "nombre": "Vicente Alonso Bulnes Lopez",
