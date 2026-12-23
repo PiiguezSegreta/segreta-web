@@ -1,99 +1,111 @@
 /**
  * Netlify Function: salon-admin
- * Canal de "super admin" del Portal de Salón para David e Isaac.
- *  - GET  -> proxya el doGet del Apps Script y devuelve los overrides activos
- *            (aviso y stock de David/Isaac) en JSON, con caché corto para que
- *            un cambio aparezca casi al instante sin reventar cuotas.
- *  - POST -> valida la CLAVE de admin (env SALON_ADMIN_KEY, nunca en el cliente)
- *            y que el autor sea David o Isaac, y reenvía al Apps Script (doPost).
- * Reusa la misma URL del Apps Script del feedback (SALON_FEEDBACK_URL).
+ * Panel de Capitán del Portal de Salón.
+ *  - GET  -> (sesión válida) proxya el doGet del Apps Script: avisos, stock y plazas en vivo.
+ *  - POST -> (capitán o admin, verificado contra la hoja Equipo) reenvía al Apps Script.
+ *            El autor sale de la sesión, no de lo que mande el teléfono.
+ *
+ * Desde el login personal ya no hay clave de admin compartida: el permiso lo da el
+ * Rol de la cuenta (Capitán o Admin) en la hoja Equipo.
+ *
+ * tipo 'equipo' (accesos):  listar · agregar · estado (Activo/Inactivo) · reset (contraseña)
+ *   Capitán: solo sobre cuentas con rol Garzón, y solo agrega Garzones.
+ *   Admin: sobre todas.
  */
 
-const APPS_URL = process.env.SALON_FEEDBACK_URL ||
-  'https://script.google.com/macros/s/AKfycbypv1XOhwVSdhnALxeT_AT0lPU6OMPHs52gac7K3KOwD5zGDPs7pD3N7Ti7g-2oqNLn/exec';
-const ADMIN_KEY = process.env.SALON_ADMIN_KEY || '';
+const core = require('../lib/salon-core');
+
+// Capitanes cuyos avisos lee el doGet del Apps Script (lista fija allá).
+const AVISO_AUTORES = ['José Buergo', 'Isaac', 'Peter', 'Victoria Quiroz'];
 
 function arr(x) { return Array.isArray(x) ? x.slice(0, 30).map(s => s.toString().slice(0, 80)) : []; }
+function s(v, n) { return (v == null ? '' : v.toString()).slice(0, n); }
+
+async function equipo(data, u) {
+  const admin = core.esAdmin(u.rol);
+  if (data.accion === 'listar') {
+    const r = await core.apps({ tipo: 'auth', accion: 'listar' });
+    return core.json(200, { ok: !!(r && r.ok), equipo: (r && r.equipo) || [], soyAdmin: admin });
+  }
+  const rut = core.normRut(data.rut);
+  if (!rut) return core.json(400, { ok: false, error: 'rut' });
+
+  if (data.accion === 'agregar') {
+    const nombrePortal = s(data.nombrePortal, 60).trim();
+    if (!nombrePortal) return core.json(400, { ok: false, error: 'nombre' });
+    let rol = core.rolKey(data.rol);
+    rol = rol === 'admin' ? 'Admin' : rol === 'capitan' ? 'Capitán' : 'Garzón';
+    if (!admin && rol !== 'Garzón') return core.json(403, { ok: false, error: 'permiso' });
+    const r = await core.apps({ tipo: 'auth', accion: 'agregar', rut: rut, nombrePortal: nombrePortal, rol: rol, autor: u.nombrePortal });
+    return core.json(r && r.ok ? 200 : 409, r || { ok: false });
+  }
+
+  // estado / reset: revisar el rol de la cuenta afectada
+  const target = await core.getUser(rut);
+  if (!target) return core.json(404, { ok: false, error: 'noexiste' });
+  if (!admin && core.rolKey(target.rol) !== 'garzon') return core.json(403, { ok: false, error: 'permiso' });
+  if (target.rut === u.rut) return core.json(400, { ok: false, error: 'propia' });
+
+  if (data.accion === 'estado') {
+    const estado = data.estado === 'Inactivo' ? 'Inactivo' : 'Activo';
+    const r = await core.apps({ tipo: 'auth', accion: 'estado', rut: rut, estado: estado, autor: u.nombrePortal });
+    return core.json(r && r.ok ? 200 : 409, r || { ok: false });
+  }
+  if (data.accion === 'reset') {
+    const r = await core.apps({ tipo: 'auth', accion: 'reset', rut: rut, autor: u.nombrePortal });
+    return core.json(r && r.ok ? 200 : 409, r || { ok: false });
+  }
+  return core.json(400, { ok: false, error: 'accion' });
+}
 
 exports.handler = async (event) => {
-  // ── Lectura en vivo de overrides ──
+  // ── Lectura en vivo de overrides (cualquier sesión válida) ──
   if (event.httpMethod === 'GET') {
+    if (!core.session(event)) return core.json(401, { aviso: {}, stock: {}, plazas: null });
     try {
-      const r = await fetch(APPS_URL, { method: 'GET', redirect: 'follow' });
+      const r = await fetch(core.APPS_URL, { method: 'GET', redirect: 'follow' });
       const txt = await r.text();
-      return {
-        statusCode: 200,
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=30' },
-        body: txt,
-      };
+      return { statusCode: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: txt };
     } catch (e) {
-      return { statusCode: 200, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aviso: {}, stock: {} }) };
+      return core.json(200, { aviso: {}, stock: {}, plazas: null });
     }
   }
 
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, body: JSON.stringify({ ok: false, error: 'method' }) };
-  }
+  if (event.httpMethod !== 'POST') return core.json(405, { ok: false, error: 'method' });
 
   try {
+    const u = await core.liveSession(event);
+    if (!u) return core.json(401, { ok: false, error: 'sesion' });
+    if (!core.esCapitan(u.rol)) return core.json(403, { ok: false, error: 'permiso' });
+
     const data = JSON.parse(event.body || '{}');
-    if (!ADMIN_KEY || data.clave !== ADMIN_KEY) {
-      return { statusCode: 401, body: JSON.stringify({ ok: false, error: 'clave' }) };
-    }
-    if (['José Buergo', 'Isaac', 'Peter', 'Victoria Quiroz'].indexOf(data.autor) < 0) {
-      return { statusCode: 403, body: JSON.stringify({ ok: false, error: 'autor' }) };
-    }
-    if (['anuncio', 'stock', 'plazas', 'giftcard'].indexOf(data.tipo) < 0) {
-      return { statusCode: 400, body: JSON.stringify({ ok: false, error: 'tipo' }) };
-    }
-    var accion = 'enviar';
-    if (data.accion === 'quitar') accion = 'quitar';
-    else if (data.accion === 'visibilidad') accion = 'visibilidad';
-    else if (data.accion === 'listar') accion = 'listar';
-    else if (data.accion === 'borrar') accion = 'borrar';
+    if (data.tipo === 'equipo') return await equipo(data, u);
+    if (['anuncio', 'stock', 'plazas', 'giftcard'].indexOf(data.tipo) < 0) return core.json(400, { ok: false, error: 'tipo' });
+
+    let accion = 'enviar';
+    if (['quitar', 'visibilidad', 'listar', 'borrar'].indexOf(data.accion) >= 0) accion = data.accion;
     const plz = {};
-    ['T', 'M', 'P', 'B', 'S', 'K'].forEach(function (L) {
-      plz[L] = ((data.plazas && data.plazas[L]) || '').toString().slice(0, 40);
-    });
+    ['T', 'M', 'P', 'B', 'S', 'K'].forEach(function (L) { plz[L] = s(data.plazas && data.plazas[L], 40); });
+
     const payload = {
       tipo: data.tipo,
       accion: accion,
-      autor: data.autor,
-      texto: (data.texto || '').toString().slice(0, 600),
-      target: ['sheet', 'José Buergo', 'Isaac', 'Peter', 'Victoria Quiroz'].indexOf(data.target) >= 0 ? data.target : '',
+      autor: u.nombrePortal,
+      texto: s(data.texto, 600),
+      target: ['sheet'].concat(AVISO_AUTORES).indexOf(data.target) >= 0 ? data.target : '',
       vis: data.vis === true,
-      s101: arr(data.s101),
-      s85: arr(data.s85),
-      s86: arr(data.s86),
+      s101: arr(data.s101), s85: arr(data.s85), s86: arr(data.s86),
       plazas: plz,
-      runnerBarra: (data.runnerBarra || '').toString().slice(0, 40),
-      runnerCocina: (data.runnerCocina || '').toString().slice(0, 40),
-      busser: (data.busser || '').toString().slice(0, 40),
-      // Gift cards (ganadores): solo se reenvían cuando el tipo es 'giftcard'
-      id: (data.id || '').toString().slice(0, 40),
-      nombre: (data.nombre || '').toString().slice(0, 90),
-      rut: (data.rut || '').toString().slice(0, 20),
-      mail: (data.mail || '').toString().slice(0, 90),
-      telefono: (data.telefono || '').toString().slice(0, 30),
-      instagram: (data.instagram || '').toString().slice(0, 60),
-      monto: (data.monto || '').toString().slice(0, 20),
-      vencimiento: (data.vencimiento || '').toString().slice(0, 20),
-      numero: (data.numero || '').toString().slice(0, 40),
+      runnerBarra: s(data.runnerBarra, 40), runnerCocina: s(data.runnerCocina, 40), busser: s(data.busser, 40),
+      // Gift cards (ganadores)
+      id: s(data.id, 40), nombre: s(data.nombre, 90), rut: s(data.rut, 20), mail: s(data.mail, 90),
+      telefono: s(data.telefono, 30), instagram: s(data.instagram, 60), monto: s(data.monto, 20),
+      vencimiento: s(data.vencimiento, 20), numero: s(data.numero, 40),
     };
-    const r = await fetch(APPS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-      redirect: 'follow',
-    });
-    // Para gift cards devolvemos el cuerpo real de Apps Script (la lista viaja ahí).
-    if (data.tipo === 'giftcard') {
-      const txt = await r.text();
-      return { statusCode: r.ok ? 200 : 502, headers: { 'Content-Type': 'application/json' }, body: txt };
-    }
-    return { statusCode: r.ok ? 200 : 502, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ok: r.ok }) };
+    const r = await core.apps(payload);
+    return core.json(r && r.ok ? 200 : 502, r || { ok: false });
   } catch (err) {
     console.error('salon-admin exception:', err);
-    return { statusCode: 502, body: JSON.stringify({ ok: false, error: 'upstream' }) };
+    return core.json(502, { ok: false, error: 'upstream' });
   }
 };

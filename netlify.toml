@@ -98,6 +98,19 @@
   to = "/.netlify/functions/votacion"
   status = 200
 
+# El código de las funciones (y cualquier archivo bajo /netlify) no se sirve como página.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Portal de Salón: el contenido cifrado no se cachea (cada publicación se ve al toque).
+[[headers]]
+  for = "/salon/_private/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
 # Headers de seguridad
 [[headers]]
   for = "/*"

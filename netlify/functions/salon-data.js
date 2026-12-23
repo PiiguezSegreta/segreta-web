@@ -13,7 +13,10 @@ const SHEETS = {
   anuncios: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSllQw1AZKA8M-UyXTAEIf5nQjZnq1Ozde82oeB9h-xKKdxrnj6NJQ9yqj_47tz4HFtYkEfjtyHJgrG/pub?gid=734478404&single=true&output=csv',
 };
 
-exports.handler = async () => {
+const core = require('../lib/salon-core');
+
+exports.handler = async (event) => {
+  if (!core.session(event)) return core.json(401, { error: 'sesion' });
   try {
     const out = {};
     await Promise.all(Object.entries(SHEETS).map(async ([k, url]) => {

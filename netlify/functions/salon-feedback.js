@@ -6,8 +6,8 @@
  * (Netlify → Site settings → Environment variables), nunca en el cliente.
  */
 
-const APPS_URL = process.env.SALON_FEEDBACK_URL ||
-  'https://script.google.com/macros/s/AKfycbypv1XOhwVSdhnALxeT_AT0lPU6OMPHs52gac7K3KOwD5zGDPs7pD3N7Ti7g-2oqNLn/exec';
+const core = require('../lib/salon-core');
+const APPS_URL = core.APPS_URL;
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -17,6 +17,8 @@ exports.handler = async (event) => {
     console.error('SALON_FEEDBACK_URL no configurada');
     return { statusCode: 500, body: JSON.stringify({ ok: false, error: 'config' }) };
   }
+  const ses = core.session(event);
+  if (!ses) return core.json(401, { ok: false, error: 'sesion' });
   try {
     const data = JSON.parse(event.body || '{}');
     const mensaje = (data.mensaje || '').toString().trim();
@@ -24,7 +26,7 @@ exports.handler = async (event) => {
       return { statusCode: 400, body: JSON.stringify({ ok: false, error: 'vacio' }) };
     }
     const payload = {
-      garzon: data.anon ? '' : (data.garzon || '').toString().slice(0, 60),
+      garzon: data.anon ? '' : ses.n,   // quien está logueado
       mensaje: mensaje.slice(0, 4000),
       anon: !!data.anon,
     };

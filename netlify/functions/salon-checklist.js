@@ -6,8 +6,8 @@
  * (variable de entorno SALON_FEEDBACK_URL); el Apps Script rutea por data.tipo.
  */
 
-const APPS_URL = process.env.SALON_FEEDBACK_URL ||
-  'https://script.google.com/macros/s/AKfycbypv1XOhwVSdhnALxeT_AT0lPU6OMPHs52gac7K3KOwD5zGDPs7pD3N7Ti7g-2oqNLn/exec';
+const core = require('../lib/salon-core');
+const APPS_URL = core.APPS_URL;
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -17,12 +17,14 @@ exports.handler = async (event) => {
     console.error('SALON_FEEDBACK_URL no configurada');
     return { statusCode: 500, body: JSON.stringify({ ok: false, error: 'config' }) };
   }
+  const ses = core.session(event);
+  if (!ses) return core.json(401, { ok: false, error: 'sesion' });
   try {
     const data = JSON.parse(event.body || '{}');
     const payload = {
       tipo: 'checklist',
       lista: (data.lista || '').toString().slice(0, 40),
-      responsable: (data.responsable || '').toString().slice(0, 60),
+      responsable: ses.n,   // quien está logueado, no lo que mande el teléfono
       completados: Number(data.completados) || 0,
       total: Number(data.total) || 0,
       pendientes: (data.pendientes || '').toString().slice(0, 4000),
