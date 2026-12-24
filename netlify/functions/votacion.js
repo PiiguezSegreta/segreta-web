@@ -38,7 +38,9 @@ function verificar(d) {
 }
 
 exports.handler = async (event) => {
-  if (event.httpMethod === 'GET') return json(200, { ok: true, nombres: NOMBRES, cargos: CARGOS });
+  // Votación cerrada el 2026-12-24: no se aceptan más votos
+  if (event.httpMethod === 'GET') return json(200, { ok: true, cerrada: true, nombres: NOMBRES, cargos: CARGOS });
+  if (event.httpMethod === 'POST') return json(403, { ok: false, error: 'cerrada' });
   if (event.httpMethod !== 'POST') return json(405, { ok: false, error: 'method' });
 
   let d;
