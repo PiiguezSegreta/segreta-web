@@ -490,6 +490,42 @@ h2.vt.vtoggle{display:flex;justify-content:space-between;align-items:center;curs
 .accmeta{font-size:12px;color:var(--mute);margin-top:2px;}
 .accbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
 .accbtns .admbtn{flex:none;font-size:12.5px;padding:8px 11px;}
+
+body.qzon .nav,body.qzon #backBtn{display:none!important;}
+.qzhead{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.04em;}
+.qzseg{font-variant-numeric:tabular-nums;color:var(--rojo);font-size:15px;}
+.qzbar{height:6px;border-radius:99px;background:rgba(0,0,0,.07);margin:8px 0 14px;overflow:hidden;}
+.qzbar i{display:block;height:100%;background:var(--ocre);border-radius:99px;transition:width .25s linear;}
+.qzbar.low i{background:#b23b1e;}
+.qztema{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ocre);font-weight:700;margin-bottom:6px;}
+.qztxt{font-size:16.5px;line-height:1.4;font-weight:600;color:var(--text);margin-bottom:14px;}
+.qzops{display:flex;flex-direction:column;gap:9px;}
+.qzop{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-family:inherit;font-size:14.5px;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.35;}
+.qzop:active{border-color:var(--ocre);}
+.qzop.sel{border-color:var(--ocre);background:rgba(184,140,74,.10);}
+.qzop:disabled{opacity:.75;}
+.qzrules{margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.5;color:var(--text);}
+.qzrules li{margin-bottom:6px;}
+.qzgo{width:100%;padding:14px;font-size:15px;}
+.qzbig{font-family:'Belgan';font-size:44px;color:var(--rojo);line-height:1.1;}
+.qzbig small{font-size:18px;color:var(--mute);font-family:'Red Hat Display',sans-serif;}
+.qzpct{font-size:14px;color:var(--mute);font-weight:600;margin-top:2px;}
+.qzwarn{font-size:13px;color:#b23b1e;margin-top:10px;}
+.qzrev{padding:11px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45;}
+.qzrev:first-of-type{border-top:none;}
+.qzrevq{font-weight:700;color:var(--text);margin-bottom:3px;}
+.qzrev .ok{color:#1d7a4c;} .qzrev .bad{color:#b23b1e;}
+.qzreva{color:var(--text);} .qzrevx{color:var(--mute);font-size:12.5px;margin-top:3px;}
+.qzrow{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;}
+.qzrow:first-of-type{border-top:none;}
+.qzrow b{color:var(--text);} .qzrow span{color:var(--mute);white-space:nowrap;}
+.qzrow .salio{color:#b23b1e;}
+.qzpill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.06);color:var(--mute);}
+.qzpill.ap{background:rgba(29,122,76,.12);color:#1d7a4c;}
+.qzpreg{padding:10px 0;border-top:1px solid var(--line);font-size:13px;}
+.qzpreg:first-of-type{border-top:none;}
+.qzpreg ol{margin:6px 0 0;padding-left:20px;} .qzpreg li.c{color:#1d7a4c;font-weight:700;}
+.qzhist .qzrow span.n{color:var(--rojo);font-weight:700;}
 </style></head>
 <body>
 <div class="screen on" id="loadScreen">
