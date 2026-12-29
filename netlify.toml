@@ -100,6 +100,13 @@
   [headers.values]
     Cache-Control = "no-cache"
 
+# Manual Segreta (gerencia): contenido cifrado, sin caché ni indexación.
+[[headers]]
+  for = "/manual/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
+
 # Headers de seguridad
 [[headers]]
   for = "/*"
