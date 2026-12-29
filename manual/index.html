@@ -286,7 +286,7 @@ mark{background:var(--ochre-dim);color:var(--ochre-l);padding:0 2px}
 
 <script>
 (() => {
-const SAL = 'fe68e4cd3fe4ca858dde8663d6ea7611', ITER = 310000, VER = '2026-12-29T16:02';
+const SAL = 'fe68e4cd3fe4ca858dde8663d6ea7611', ITER = 310000, VER = '2026-12-29T16:12';
 const LS = 'manual-segreta-k';
 const $ = s => document.querySelector(s);
 let LLAVE = null, D = null;
@@ -395,11 +395,10 @@ function vistaPendientes(){
   D.areas.forEach(a => { if(a.pendientes.trim()) h += `<div class="pend-area"><h2>${ico(a.icono).replace('<svg','<svg style="width:20px;height:20px;stroke:var(--ochre-l)"')}${a.titulo}<a href="#/${a.id}">Ir al área</a></h2>${a.pendientes}</div>`; });
   return h;
 }
-function render(){
+function render(desdeBusqueda){
   const [, id, ancla] = (location.hash.match(/^#\/([^/]*)\/?(.*)$/) || [null, '', '']);
   const v = $('#vista');
-  document.body.classList.remove('menu');
-  if($('#q').value && !id.startsWith('buscar')) $('#q').value = '';
+  if(desdeBusqueda !== true){ document.body.classList.remove('menu'); $('#q').value = ''; }
   let titulo = 'Manual Segreta';
   if(!id || id === 'inicio'){ v.innerHTML = vistaInicio(); pintarNav('inicio'); }
   else if(id === 'pendientes'){ v.innerHTML = vistaPendientes(); pintarNav('pendientes'); titulo = 'Pendientes'; }
@@ -432,7 +431,7 @@ function observarChips(){
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function buscar(q){
   const v = $('#vista'), t = norm(q.trim());
-  if(t.length < 2){ render(); return; }
+  if(t.length < 2){ render(true); return; }
   const pal = t.split(/\s+/).filter(Boolean);
   const hits = [];
   D.busqueda.forEach(e => {
@@ -443,8 +442,16 @@ function buscar(q){
   });
   hits.sort((a,b) => b[0]-a[0]);
   const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  const resaltar = s => { let r = esc(s); pal.forEach(p => { const re = new RegExp('('+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').split('').map(c=>c+'[\\u0300-\\u036f]?').join('')+')','gi'); r = r.replace(re,'<mark>$1</mark>'); }); return r; };
-  const snip = x => { const nx = norm(x); const i = Math.max(0, nx.indexOf(pal[0]) - 70); return (i>0?'…':'') + x.slice(i, i+220) + '…'; };
+  const resaltar = s => {
+    s = s.normalize('NFC'); const ns = norm(s);
+    if(ns.length !== s.length) return esc(s);
+    const marca = new Array(s.length).fill(false);
+    pal.forEach(p => { let i = ns.indexOf(p); while(i >= 0){ for(let k=i;k<i+p.length;k++) marca[k]=true; i = ns.indexOf(p, i+p.length); } });
+    let r = '', dentro = false;
+    for(let k=0;k<s.length;k++){ if(marca[k]!==dentro){ r += dentro?'</mark>':'<mark>'; dentro = marca[k]; } r += esc(s[k]); }
+    return r + (dentro?'</mark>':'');
+  };
+  const snip = x => { x = x.normalize('NFC'); const nx = norm(x); const i = Math.max(0, nx.indexOf(pal[0]) - 70); return (i>0?'…':'') + x.slice(i, i+220) + '…'; };
   v.innerHTML = `<div class="res-busq"><div class="label">Búsqueda</div><h1>«${esc(q)}»</h1>` +
     (hits.length ? hits.slice(0,60).map(([,e]) => { const a = area(e.a);
       return `<a class="hit" href="#/${e.a}/${e.id}"><span class="a">${a?a.titulo:''}${e.k==='proc'?' · Proceso':''}</span><b>${resaltar(e.t)}</b><span>${resaltar(snip(e.x))}</span></a>`; }).join('')
@@ -454,7 +461,11 @@ function buscar(q){
 }
 let tq;
 $('#q').addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => buscar(e.target.value), 140); });
-$('#q').addEventListener('keydown', e => { if(e.key === 'Escape'){ e.target.value=''; render(); e.target.blur(); } });
+$('#q').addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ e.target.value=''; render(); e.target.blur(); }
+  if(e.key === 'Enter'){ e.preventDefault(); clearTimeout(tq); buscar(e.target.value); document.body.classList.remove('menu'); e.target.blur(); }
+});
+$('#vista').addEventListener('click', e => { const h = e.target.closest('a.hit'); if(h && h.getAttribute('href') === location.hash){ e.preventDefault(); render(); } });
 document.addEventListener('keydown', e => {
   if(e.key === '/' && document.activeElement.tagName !== 'INPUT'){ e.preventDefault(); $('#q').focus(); }
 });
@@ -527,7 +538,7 @@ function iniciar(){
   $('#generado').textContent = 'Actualizado ' + fecha(D.generado.slice(0,10));
   render();
 }
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => render());
 intentoGuardado().then(ok => { if(ok) iniciar(); else $('#clave').focus(); });
 })();
 </script>
